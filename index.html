@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halb sieben über Wien</title>
+<meta name="description" content="Ein Jahr lang jeden Morgen derselbe Himmel über Wien – Fotos vom Hundespaziergang, und warum die Sonne jeden Tag woanders aufgeht.">
+<link rel="stylesheet" href="schriften.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="held">
+  <img class="held-bild" id="held-bild" alt="">
+  <div class="held-text">
+    <h1>Halb sieben über Wien</h1>
+    <p class="held-einleitung">Jeden Morgen gegen halb sieben, beim Spaziergang mit dem Hund, ein Foto vom selben Hügel im Westen der Stadt. Ein Jahr lang.</p>
+    <p class="held-heute" id="heute"></p>
+  </div>
+  <p class="held-quelle" id="held-quelle"></p>
+</header>
+
+<main>
+
+  <section class="abschnitt" aria-labelledby="jahr-titel">
+    <div class="text">
+      <h2 id="jahr-titel">Das Jahr in Streifen</h2>
+      <p>Jeder Tag ist ein schmaler Streifen mit Farben aus dem Foto dieses Morgens: vom oberen Bildrand bis zur gewählten Himmelsgrenze. Bevorzugt wird das Standardfoto am nächsten zur Spaziergangszeit. Wo ein Streifen fehlt, gibt es kein passendes Foto.</p>
+      <details class="formel"><summary>Wie die Farben entstehen</summary><p>Ausgewertet werden normalerweise die oberen 60 Prozent des Bildes. Pro Zeile zählt die hellere Hälfte der Pixel, damit dunkle Bäume weniger ins Gewicht fallen. Die Grenze lässt sich pro Foto einstellen. Das ist eine Interpretation der Aufnahme; Bildausschnitt und Kameraeinstellungen beeinflussen die Farben.</p></details>
+    </div>
+    <div class="band-werkzeug">
+      <label class="check" data-freie-fotos><input type="checkbox" id="nur-standard"> Nur Standardfotos im Jahresband</label>
+      <button type="button" class="knopf" id="poster-export">Jahresposter herunterladen</button>
+      <span class="hilfe">PNG · 3600 × 1800 Pixel</span>
+    </div>
+    <p class="hilfe" id="poster-status" role="status"></p>
+    <div class="band-rahmen" id="band-rahmen">
+      <div class="band-innen" id="band-innen">
+        <canvas id="band" aria-label="Himmelsfarben aller Tage mit Foto" role="img"></canvas>
+        <canvas id="wolken" aria-hidden="true"></canvas>
+        <div class="monate" id="band-monate" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="band-legende"><span class="wolken-skala" aria-hidden="true"></span>Bewölkung laut Wettermodell, zur nächsten vollen Stunde: dunkel heißt klar, hell heißt bedeckt.</p>
+    <p class="hilfe" data-freie-fotos>Helle Markierungen am unteren Rand kennzeichnen freie Ersatzfotos mit möglicherweise anderem Bildausschnitt.</p>
+
+    <div class="zeitraffer">
+      <p class="hilfe">Im Zeitraffer laufen ausschließlich Standardfotos. Vorbereitete Fotos werden an Baum und Lampe stabilisiert und auf einen gemeinsamen Ausschnitt beschnitten. Tage ohne Standardfoto werden übersprungen.</p>
+      <figure class="buehne" id="buehne" role="button" tabindex="0" aria-label="Ausgewähltes Foto öffnen">
+        <img id="buehne-a" alt="">
+        <img id="buehne-b" alt="" class="versteckt">
+        <figcaption id="buehne-text"></figcaption>
+      </figure>
+      <div class="regler-zeile">
+        <button type="button" class="knopf" id="abspielen" aria-pressed="false">Abspielen</button>
+        <label class="regler">
+          <span class="nur-vorleser">Tag auswählen</span>
+          <input type="range" id="regler" min="0" max="0" value="0" step="1">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="vergleich" aria-labelledby="vergleich-titel">
+    <div class="text">
+      <p class="eyebrow">Zwei Morgen, ein Jahr</p>
+      <h2 id="vergleich-titel">Was sich verändert hat.</h2>
+      <p>Ein Blick, zwei Morgen. Ziehe die Trennlinie über das Bild: links der erste Morgen, rechts der zweite. Hier vergleichst du Standardfotos vom selben Standpunkt.</p>
+    </div>
+    <div class="vergleich-paar">
+      <div><label for="vergleich-a">Linkes Foto</label><select id="vergleich-a"></select></div>
+      <div><label for="vergleich-b">Rechtes Foto</label><select id="vergleich-b"></select></div>
+    </div>
+    <div class="vergleich-flaeche" id="vergleich-flaeche" style="--teilung:50%" hidden>
+      <img id="vergleich-bild-a" alt="" draggable="false">
+      <div class="vergleich-vorne"><img id="vergleich-bild-b" alt="" draggable="false"></div>
+      <div class="vergleich-trenner" aria-hidden="true"><span>‹ ›</span></div>
+      <span class="vergleich-etikett links" id="vergleich-etikett-a" aria-hidden="true"></span>
+      <span class="vergleich-etikett rechts" id="vergleich-etikett-b" aria-hidden="true"></span>
+      <p class="vergleich-anleitung" id="vergleich-anleitung" hidden></p>
+      <input type="range" id="vergleich-regler" min="0" max="100" value="50" step="1" aria-label="Trennlinie zwischen linkem und rechtem Foto">
+      <div id="vergleich-marken" aria-hidden="true"></div>
+    </div>
+    <div class="vergleich-unterschriften"><p id="vergleich-text-a"></p><p id="vergleich-text-b"></p></div>
+    <details class="ausrichtung" id="ausrichtung">
+      <summary>Die Bilder passen noch nicht genau übereinander?</summary>
+      <p class="hilfe">Alle Kombinationen der vorbereiteten Fotos werden automatisch an Baum und Lampe ausgerichtet. Zum Korrigieren markiere dieselben zwei festen Stellen in beiden Fotos, möglichst weit auseinander: etwa eine feste Stelle am Baum und den Lampenkopf vor dem weißen Haus. Daraus werden Verschiebung, Drehung und Größe angepasst. Bewegte Äste und Wolken eignen sich nicht.</p>
+      <div class="band-werkzeug">
+        <button type="button" class="knopf" id="ausrichtung-start">An zwei Punkten ausrichten</button>
+        <button type="button" class="knopf" id="ausrichtung-abbrechen" hidden>Abbrechen</button>
+        <button type="button" class="knopf" id="ausrichtung-zurueck">Ausrichtung zurücksetzen</button>
+      </div>
+      <p class="hilfe" id="ausrichtung-status" role="status"></p>
+      <div class="ausrichtung-regler">
+        <label>Horizontal <output id="ausrichtung-x-wert">0 %</output><input type="range" id="ausrichtung-x" min="-100" max="100" step="0.1" value="0"></label>
+        <label>Vertikal <output id="ausrichtung-y-wert">0 %</output><input type="range" id="ausrichtung-y" min="-100" max="100" step="0.1" value="0"></label>
+        <label>Größe <output id="ausrichtung-scale-wert">100 %</output><input type="range" id="ausrichtung-scale" min="50" max="200" step="0.1" value="100"></label>
+        <label>Drehung <output id="ausrichtung-winkel-wert">0°</output><input type="range" id="ausrichtung-winkel" min="-20" max="20" step="0.1" value="0"></label>
+      </div>
+      <p class="hilfe">Die Regler verändern nur das rechte Bild. Eigene Feinjustagen werden automatisch gespeichert. Bei einem anderen Standpunkt können nahe Bäume und ferne Gebäude trotzdem gegeneinander versetzt bleiben; freiliegende Bildränder bleiben dunkel.</p>
+    <div class="vergleich-sammlung">
+      <p class="hilfe" id="vergleich-speicherstatus" role="status"></p>
+      <div id="vergleich-projekt" hidden>
+        <p class="hilfe" id="vergleich-projektstatus" role="status"></p>
+        <button type="button" class="knopf" id="vergleich-projekt-wiederholen" hidden>Erneut im Projekt speichern</button>
+      </div>
+      <details class="vergleich-export">
+        <summary>Ausrichtungen exportieren (optional)</summary>
+        <p class="hilfe">Zum automatischen Speichern direkt im Projekt starte lokal <code>.venv/bin/python bearbeite.py</code> und öffne die angezeigte Adresse. Danach wie gewohnt neu bauen und veröffentlichen. Alternativ kannst du die Sammlung exportieren.</p>
+        <p class="hilfe">Die Datei als <code>vergleiche.json</code> in den Projektordner legen, die Website neu bauen und veröffentlichen. Danach bekommen auch andere Besucher die gespeicherten Ausrichtungen automatisch. Bis dahin bleibt deine Sammlung in diesem Browser.</p>
+        <button type="button" class="knopf" id="vergleiche-export">Ausrichtungen exportieren</button>
+        <button type="button" class="knopf" id="vergleich-entfernen">Gespeicherte Feinjustage entfernen</button>
+      </details>
+    </div>
+    </details>
+    <p id="vergleich-status" class="hilfe" role="status"></p>
+    <div class="tabelle-rahmen" id="vergleich-daten" aria-live="polite"></div>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="karte-titel">
+    <div class="text">
+      <h2 id="karte-titel">Wann die Fotos entstanden sind</h2>
+      <p>Von links nach rechts läuft das Jahr, von oben nach unten der Tag. Die Farben im Hintergrund zeigen, wie hell es zu jeder Uhrzeit ist – berechnet, nicht fotografiert. Jeder Punkt ist ein Foto, gefärbt mit dem Licht am Horizont.</p>
+    </div>
+    <div class="umschalter" role="group" aria-label="Zeitraum">
+      <button type="button" class="knopf" data-bereich="morgen" aria-pressed="true">Morgen</button>
+      <button type="button" class="knopf" data-bereich="tag" aria-pressed="false">Ganzer Tag</button>
+      <button type="button" class="knopf" data-bereich="relativ" aria-pressed="false">Zum Sonnenaufgang</button>
+    </div>
+    <p class="hilfe" id="karte-hinweis">Uhrzeit vor Ort. Die goldene Linie zeigt den berechneten Sonnenaufgang.</p>
+    <div class="karte" id="karte">
+      <canvas id="karte-himmel" aria-hidden="true"></canvas>
+      <svg id="karte-svg" role="img" aria-labelledby="karte-titel"></svg>
+    </div>
+    <ul class="legende" id="karte-legende"></ul>
+    <details class="tabelle">
+      <summary>Alle Fotos als Tabelle</summary>
+      <div class="tabelle-rahmen" id="foto-tabelle"></div>
+    </details>
+  </section>
+
+  <section class="abschnitt" aria-labelledby="freie-titel" data-freie-fotos>
+    <div class="text">
+      <p class="hilfe">Abseits des festen Standpunkts</p>
+      <h2 id="freie-titel">Andere Blicke auf den Morgen</h2>
+      <p>Besondere Wolken, ein anderer Weg, ein schöner Augenblick. Diese freien Aufnahmen stehen für sich – außerhalb des Zeitraffers. Ein Klick öffnet das ganze Foto.</p>
+    </div>
+    <div id="freie-galerie" class="freie-galerie"></div>
+  </section>
+
+  <section class="abschnitt wissen" aria-labelledby="wissen-titel">
+    <div class="text">
+      <h2 id="wissen-titel">Warum jeder Morgen anders ist</h2>
+      <p>Drei Dinge, die man auf den Fotos sieht, und was dahintersteckt. Alle Werte sind für den Hügel berechnet; die Formeln stehen jeweils zum Aufklappen darunter.</p>
+    </div>
+
+    <article class="kapitel" aria-labelledby="k1-titel">
+      <div class="text">
+        <h3 id="k1-titel">Die Sonne wandert am Horizont</h3>
+        <p>Im Juni geht die Sonne weit im Nordosten auf, im Dezember weit im Südosten. Dazwischen liegen über 70 Grad – auf den Fotos ist das der Weg von einem Bildrand zum anderen.</p>
+        <p>Der Grund ist die schräge Erdachse. Sie ist um 23,44° geneigt und zeigt das ganze Jahr in dieselbe Richtung. Im Sommer ist die Nordhalbkugel der Sonne zugewandt, die Sonne steht über dem nördlichen Wendekreis und geht deshalb weiter nördlich auf. Im Winter ist es umgekehrt. Nur zu den Tagundnachtgleichen im März und September geht sie genau im Osten auf.</p>
+      </div>
+      <figure class="diagramm" id="k1"></figure>
+      <details class="formel">
+        <summary>Für Neugierige: die Formel</summary>
+        <p>Wie weit die Sonne nördlich oder südlich des Himmelsäquators steht, heißt <em>Deklination</em> δ. Sie folgt aus der Achsneigung ε = 23,44° und dem Winkel λ, den die Erde auf ihrer Bahn seit Frühlingsbeginn zurückgelegt hat:</p>
+        <p class="gleichung">sin δ = sin ε · sin λ</p>
+        <p>Die Richtung A des Aufgangs (0° = Nord, 90° = Ost) hängt dann nur noch von der geografischen Breite φ ab – Wien liegt bei 48,2°:</p>
+        <p class="gleichung">cos A = sin δ / cos φ</p>
+        <p>Am 21. Juni ist δ = 23,44°, also cos A = 0,398 / 0,667 = 0,597 und A ≈ 53°. Die Grafik zeigt 52°, weil der obere Sonnenrand schon auftaucht, wenn die Sonnenmitte noch 0,83° unter dem Horizont steht. Weiter im Norden wird der Bogen immer breiter – in Oslo reicht er von 34° bis 146°.</p>
+      </details>
+    </article>
+
+    <article class="kapitel" aria-labelledby="k2-titel">
+      <div class="text">
+        <h3 id="k2-titel">Der kürzeste Tag hat nicht den spätesten Sonnenaufgang</h3>
+        <p id="k2-text">Am 21. Dezember ist der Tag am kürzesten. Trotzdem wird es danach in der Früh noch fast zwei Wochen lang später hell, während die Abende schon seit Mitte Dezember wieder länger werden.</p>
+        <p>Schuld ist die <em>Zeitgleichung</em>: Unsere Uhren gehen gleichmäßig, die Sonne nicht. Weil die Erdbahn eine Ellipse ist und die Erdachse schräg steht, erreicht die Sonne ihren höchsten Punkt im Laufe des Jahres bis zu 16 Minuten früher oder 14 Minuten später als um 12 Uhr Sonnenzeit. Um die Wintersonnenwende verschiebt sich dieser Mittag jeden Tag um etwa 30 Sekunden nach hinten – und mit ihm Aufgang und Untergang.</p>
+      </div>
+      <figure class="diagramm" id="k2"></figure>
+      <details class="formel">
+        <summary>Für Neugierige: die Formel</summary>
+        <p>Die Zeitgleichung E ist der Unterschied zwischen einer gedachten Sonne, die gleichmäßig über den Himmel zieht (mittlere Länge L), und der wahren Sonne (Rektaszension α). Ein Grad entspricht vier Minuten:</p>
+        <p class="gleichung">E = 4 min · (L − α)</p>
+        <p>Zwei Effekte addieren sich: Die Ellipsenbahn verschiebt den Mittag um bis zu ±7,7 Minuten (Anfang Jänner ist die Erde der Sonne am nächsten und läuft am schnellsten), die schräge Achse um bis zu ±9,9 Minuten. Aufgang und Untergang liegen jeweils einen halben Tagbogen vor und nach diesem wahren Mittag.</p>
+      </details>
+    </article>
+
+    <article class="kapitel" aria-labelledby="k3-titel">
+      <div class="text">
+        <h3 id="k3-titel">Wie hell es um halb sieben ist</h3>
+        <p>Die Linie zeigt, wie hoch die Sonne jeden Tag um halb sieben steht. Im Sommer ist sie dann schon über eine Stunde am Himmel, im Winter ist es tiefe Dämmerung. Mit der Zeitumstellung Ende Oktober springt die Linie: Die Uhr geht eine Stunde zurück, und um halb sieben ist es plötzlich wieder heller.</p>
+        <p>Dämmerung ist nicht gleich Dämmerung. Bis die Sonne 6° unter dem Horizont steht, spricht man von <em>bürgerlicher</em> Dämmerung – man kann ohne Lampe lesen. Bis −12° ist es <em>nautische</em> Dämmerung, der Horizont über dem Meer ist gerade noch zu sehen. Unter −18° ist es astronomisch Nacht.</p>
+      </div>
+      <figure class="diagramm" id="k3"></figure>
+      <details class="formel">
+        <summary>Für Neugierige: die Formel</summary>
+        <p>Die Höhe h der Sonne über dem Horizont ergibt sich aus der Breite φ, der Deklination δ und dem <em>Stundenwinkel</em> H – dem Winkel, um den sich die Erde seit dem wahren Mittag gedreht hat (15° pro Stunde):</p>
+        <p class="gleichung">sin h = sin φ · sin δ + cos φ · cos δ · cos H</p>
+        <p>Für den Sonnenaufgang setzt man h = −0,83° ein und löst nach H auf. Die −0,83° setzen sich zusammen aus dem Sonnenradius (0,27°) und der Lichtbrechung in der Luft (0,57°), die das Bild der Sonne knapp über dem Horizont anhebt.</p>
+      </details>
+    </article>
+  </section>
+
+  <section class="abschnitt" id="beitraege" hidden aria-labelledby="beitraege-titel">
+    <div class="text"><p class="eyebrow">Unterwegs notiert</p><h2 id="beitraege-titel">Gedanken vom Morgen.</h2></div>
+    <div id="beitraege-liste" class="beitragsliste"></div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <p>Fotos vom Hügel, Sonnenstand selbst berechnet nach den Formeln des US Naval Observatory. Wettermodell: archivierte Vorhersagen von <a href="https://open-meteo.com/en/docs/historical-forecast-api">Open-Meteo.com</a> (CC BY 4.0), zur nächsten vollen Stunde; keine Messung am Fotostandort. Schriften: Newsreader und Hanken Grotesk (SIL Open Font License), lokal eingebunden.</p>
+  <p>Die Wetterberichte verwenden die zeitlich nächste <a href="https://data.hub.geosphere.at/de/dataset/klima-v2-10min">Zehnminutenmessung in Wien Mariabrunn</a> und die <a href="https://data.hub.geosphere.at/de/dataset/klima-v2-1d">Tageswerte von GeoSphere Austria</a> (CC BY 4.0). Alle Uhrzeiten bei den Fotos gelten für Wien. Die täglichen Temperaturextreme reichen von 18 Uhr UTC am Vortag bis 18 Uhr UTC am Fototag, der Tagesniederschlag von 6 Uhr UTC bis 6 Uhr UTC am Folgetag.</p>
+  <p>Medieninhaber: Christoph Kugler, Wien (Offenlegung nach § 25 Mediengesetz)</p>
+  <p id="stand"></p>
+</footer>
+
+<div class="ansicht" id="ansicht" role="dialog" aria-modal="true" aria-labelledby="ansicht-titel" hidden>
+  <div class="ansicht-bild"><img id="ansicht-bild" alt=""></div>
+  <div class="ansicht-info">
+    <div class="ansicht-knoepfe">
+      <button type="button" class="knopf" id="ansicht-zurueck">Voriges Foto</button>
+      <button type="button" class="knopf" id="ansicht-weiter">Nächstes Foto</button>
+      <button type="button" class="knopf" id="ansicht-zu">Schließen</button>
+    </div>
+    <h2 id="ansicht-titel"></h2>
+    <p class="ansicht-zeit" id="ansicht-zeit"></p>
+    <p class="bildnotiz" id="ansicht-notiz" hidden></p>
+    <dl id="ansicht-daten"></dl>
+    <label class="link-label" for="ansicht-link">Direktlink zu diesem Foto</label>
+    <input type="text" id="ansicht-link" readonly>
+    <button type="button" class="knopf" id="link-kopieren">Link kopieren</button>
+    <p class="hilfe" id="link-status" role="status"></p>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+
+<script src="daten.js"></script>
+<script src="vergleich.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
